@@ -143,8 +143,10 @@ def main():
     def goes_direct(d):
         return d in cat_exact or under(d, direct_suffix)
 
-    # Blocked in Russia but would otherwise go direct -> PROXY (inside-only always wins)
-    proxy_exc = minimal([d for d in read_list(blocked_path) if goes_direct(d) and not under(d, inside)]
+    # Blocked in Russia but would otherwise go direct -> the server. Inside-only and the hand-kept
+    # extra list always win, because the blocked list has false entries (sberbank.com, 2026-11-26)
+    proxy_exc = minimal([d for d in read_list(blocked_path)
+                         if goes_direct(d) and not under(d, inside) and not under(d, extra)]
                         + sorted(never))
     proxy_set = set(proxy_exc)
 

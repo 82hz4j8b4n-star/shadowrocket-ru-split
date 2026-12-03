@@ -14,10 +14,14 @@ https://raw.githubusercontent.com/82hz4j8b4n-star/shadowrocket-ru-split/dist/sha
 
 1. Russian ad, tracker and malware domains ([HaGeZi](https://github.com/hagezi/dns-blocklists) Pro + TIF): REJECT
 2. Services that only work from inside Russia ([runetfreedom](https://github.com/runetfreedom/russia-blocked-geosite) `ru-available-only-inside`): DIRECT
-3. Russian sites that Russia blocks (runetfreedom `ru-blocked`) and `never-direct.txt`: PROXY
+3. Russian sites that Russia blocks (runetfreedom `ru-blocked`) and `never-direct.txt`: Auto, except those in `extra-ru-domains.txt`, because `ru-blocked` sometimes lists Russian services by mistake
 4. `.ru`, `.su`, `.рф`, [v2fly](https://github.com/v2fly/domain-list-community) `category-ru` and `extra-ru-domains.txt`: DIRECT
 5. Connections straight to a Russian IP: DIRECT
-6. Everything else: PROXY
+6. Everything else: Auto
+
+Auto is a group of every server on the Shadowrocket home screen whose name starts with `Germany`.
+It tests them every 3 minutes against a site Russia blocks and uses one that answers, so it moves
+to another link by itself when the one in use stops working.
 
 DNS: proxied names are resolved on the server; direct names use Yandex's encrypted DNS; the
 server's own name is looked up abroad (Cloudflare, Google and Quad9 in parallel), so a Russian

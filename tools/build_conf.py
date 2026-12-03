@@ -20,13 +20,19 @@ import sys
 
 RU_TLDS = ("ru", "su", "xn--p1ai")
 
+# Everything that goes through the server uses this group: every server on the Shadowrocket home
+# screen whose name starts with "Germany", one link per disguise of the same server. It tests them
+# against a site Russia blocks, so a server that comes out inside Russia never gets picked, and
+# moves to another one when the one in use stops answering.
+SERVER = "Auto"
+
 GENERAL = """\
 # Shadowrocket split-tunnel config for Russia (updates itself daily)
 # Built {date}. Source: https://github.com/82hz4j8b4n-star/shadowrocket-ru-split
 #
 # Russian sites                 -> DIRECT, resolved by Yandex's encrypted DNS (a Russian service)
-# Russian sites Russia blocks   -> PROXY
-# Everything else               -> PROXY, resolved on the server; nothing about it is looked up locally
+# Russian sites Russia blocks   -> Auto (the server)
+# Everything else               -> Auto, resolved on the server; nothing about it is looked up locally
 # Server down                   -> proxied sites fail; they never fall back to the real connection
 # Russian ad/tracker/malware domains are refused here; everything else is filtered on the server.
 
@@ -63,6 +69,10 @@ block-quic = all-proxy
 safe.dot.dns.yandex.net = 77.88.8.88
 *.local = server:system
 localhost = 127.0.0.1
+
+[Proxy Group]
+# Tested every 3 minutes; switches only when the one in use fails or another is 100 ms faster
+Auto = url-test,policy-regex-filter=^Germany,url=https://www.youtube.com/generate_204,interval=180,timeout=5,tolerance=100
 
 [Rule]
 """
@@ -152,7 +162,7 @@ def main():
     lines += ["", f"# 3. Russian services that only work from inside Russia (runetfreedom): {len(inside)}"]
     lines += [f"DOMAIN-SUFFIX,{d},DIRECT" for d in sorted(inside)]
     lines += ["", f"# 4. Russian sites that Russia blocks (runetfreedom ru-blocked), and non-Russian sites the\n#    Russian lists include by mistake: {len(proxy_exc)}"]
-    lines += [f"DOMAIN-SUFFIX,{d},PROXY" for d in proxy_exc]
+    lines += [f"DOMAIN-SUFFIX,{d},{SERVER}" for d in proxy_exc]
     lines += ["", "# 5. Russian top-level domains"]
     lines += [f"DOMAIN-SUFFIX,{t},DIRECT" for t in RU_TLDS]
     lines += ["", "# 6. Russian services on other domains (v2fly category-ru, plus extras)"]
@@ -160,7 +170,7 @@ def main():
     lines += [f"DOMAIN-SUFFIX,{d},DIRECT" for d in sorted(cat_suffix - extra)]
     lines += [f"DOMAIN,{d},DIRECT" for d in sorted(cat_exact)]
     lines += ["", "# 7. Connections an app makes straight to a Russian IP (no DNS lookup is triggered)",
-              "GEOIP,RU,DIRECT,no-resolve", "", "# 8. Everything else: through the proxy", "FINAL,PROXY"]
+              "GEOIP,RU,DIRECT,no-resolve", "", "# 8. Everything else: through the proxy", f"FINAL,{SERVER}"]
     open(out_path, "w").write("\n".join(lines) + "\n")
 
     os.makedirs(server_dir, exist_ok=True)

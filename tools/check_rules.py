@@ -2,7 +2,8 @@
 
 usage: python3 -I check_rules.py <shadowrocket.conf> <inside-only.txt> [<tranco.csv>]
 Domain requests only: IP rules marked no-resolve are skipped for them, as in Shadowrocket.
-Exits non-zero (so nothing gets published) if any named test domain is classified wrong, a
+Exits non-zero (so nothing gets published) if the Auto proxy group is missing or wrong, any
+named test domain is classified wrong, a
 list is suspiciously small, a whole public TLD would go direct, or too many popular non-Russian
 sites would go direct (all signs of a broken or tampered upstream list).
 """
@@ -11,16 +12,31 @@ import sys
 conf, inside_path, *rest = sys.argv[1:]
 
 rules = []
-in_rules = False
+groups = {}  # proxy group name -> its definition
+section = None
 for line in open(conf, encoding="utf-8"):
     line = line.strip()
     if line.startswith("["):
-        in_rules = line == "[Rule]"
+        section = line
         continue
-    if not in_rules or not line or line.startswith("#"):
+    if not line or line.startswith("#"):
         continue
-    parts = line.split(",")
-    rules.append(parts)
+    if section == "[Proxy Group]":
+        name, _, definition = line.partition("=")
+        groups[name.strip()] = definition.strip()
+    elif section == "[Rule]":
+        rules.append(line.split(","))
+
+# Everything through the server goes to the Auto group, a url-test over the "Germany" links; the
+# checks below call that policy PROXY
+group = groups.get("Auto", "")
+if not (group.startswith("url-test,") and "policy-regex-filter=^Germany" in group):
+    raise SystemExit(f"the Auto proxy group is missing or wrong: {group!r}")
+for p in rules:
+    if p[0] != "FINAL" and len(p) > 2 and p[2] == "Auto":
+        p[2] = "PROXY"
+    elif p[0] == "FINAL" and p[1] == "Auto":
+        p[1] = "PROXY"
 
 suffix_rules = {}  # domain -> (index, policy)
 exact_rules = {}

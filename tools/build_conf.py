@@ -71,8 +71,8 @@ safe.dot.dns.yandex.net = 77.88.8.88
 localhost = 127.0.0.1
 
 [Proxy Group]
-# Tested every 3 minutes; switches only when the one in use fails or another is 100 ms faster
-Auto = url-test,policy-regex-filter=^Germany,url=https://www.youtube.com/generate_204,interval=180,timeout=5,tolerance=100
+# Tested every 2 minutes; switches only when the one in use fails or another is 100 ms faster
+Auto = url-test,policy-regex-filter=^Germany,url=https://www.youtube.com/generate_204,interval=120,timeout=5,tolerance=100
 
 [Rule]
 """

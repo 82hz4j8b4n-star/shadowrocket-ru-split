@@ -20,7 +20,7 @@ https://raw.githubusercontent.com/82hz4j8b4n-star/shadowrocket-ru-split/dist/sha
 6. Everything else: Auto
 
 Auto is a group of every server on the Shadowrocket home screen whose name starts with `Germany`.
-It tests them every 3 minutes against a site Russia blocks and uses one that answers, so it moves
+It tests them every 2 minutes against a site Russia blocks and uses one that answers, so it moves
 to another link by itself when the one in use stops working.
 
 DNS: proxied names are resolved on the server; direct names use Yandex's encrypted DNS; the

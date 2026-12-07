@@ -72,7 +72,7 @@ localhost = 127.0.0.1
 
 [Proxy Group]
 # Tested every 3 minutes; switches only when the one in use fails or another is 100 ms faster
-Auto = url-test,policy-regex-filter=^Germany,url=https://www.youtube.com/generate_204,interval=60,timeout=5,tolerance=100
+Auto = url-test,policy-regex-filter=^Germany,url=https://www.youtube.com/generate_204,interval=180,timeout=5,tolerance=100
 
 [Rule]
 """
